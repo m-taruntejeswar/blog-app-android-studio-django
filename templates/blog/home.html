@@ -1,0 +1,65 @@
+{% extends 'base.html' %}
+
+{% block title %}Home | Lumina Blog{% endblock %}
+
+{% block content %}
+<header class="mb-16">
+    <h2 class="text-xs uppercase tracking-widest text-slate-500 font-bold mb-4">Latest Insights</h2>
+    <h1 class="text-4xl md:text-5xl font-bold tracking-tight text-white">Technological narratives, <span class="text-amber-500">refined.</span></h1>
+</header>
+
+<div class="grid gap-8">
+    {% for post in posts %}
+    <article class="bg-[#111111] border border-slate-800 p-8 rounded-2xl hover:border-slate-700 transition-all flex flex-col md:flex-row gap-8 items-start">
+        <div class="w-full md:w-1/4 aspect-video md:aspect-square rounded-xl overflow-hidden bg-slate-900 shrink-0">
+            <img src="https://images.unsplash.com/photo-1633356122544-f134324a6cee?auto=format&fit=crop&q=80&w=800" alt="{{ post.title }}" class="w-full h-full object-cover">
+        </div>
+        <div class="flex-grow">
+            <div class="flex justify-between items-start mb-4">
+                <div class="flex gap-2">
+                    <span class="px-2 py-0.5 rounded bg-amber-500/10 text-amber-500 text-[10px] font-bold uppercase tracking-wider">Publication</span>
+                    <span class="text-slate-500 text-[10px] uppercase font-bold tracking-wider">{{ post.created_at|date:"M d, Y" }}</span>
+                </div>
+            </div>
+            <h2 class="text-2xl font-semibold mb-3 leading-tight text-white hover:text-amber-500 transition">
+                <a href="{% url 'post-detail' post.slug %}">{{ post.title }}</a>
+            </h2>
+            <div class="text-slate-400 text-sm line-clamp-2 leading-relaxed mb-6">
+                {{ post.content|safe|striptags|truncatewords:50 }}
+            </div>
+            <div class="flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <div class="w-8 h-8 rounded-full bg-slate-800 overflow-hidden border border-slate-700">
+                        <img src="https://ui-avatars.com/api/?name={{ post.author.username }}&background=1e293b&color=94a3b8" class="w-full h-full object-cover">
+                    </div>
+                    <span class="text-xs font-bold text-slate-300">{{ post.author.username }}</span>
+                </div>
+                <div class="flex gap-4">
+                    <span class="text-[10px] font-bold text-slate-500 flex items-center gap-1 uppercase tracking-tighter">Read Article →</span>
+                </div>
+            </div>
+        </div>
+    </article>
+    {% empty %}
+    <div class="text-center py-24 border border-dashed border-slate-800 rounded-3xl">
+        <p class="text-slate-500 italic">No insights found yet. Be the first to publish.</p>
+        <a href="{% url 'post-create' %}" class="inline-block mt-4 text-amber-500 font-bold uppercase text-xs tracking-widest">Create First Post</a>
+    </div>
+    {% endfor %}
+</div>
+
+<!-- Pagination -->
+{% if is_paginated %}
+<div class="mt-20 flex justify-center space-x-4">
+    {% if page_obj.has_previous %}
+        <a href="?page={{ page_obj.previous_page_number }}" class="px-5 py-2 rounded-full bg-white border border-gray-100 text-sm hover:border-olive-300 transition">Previous</a>
+    {% endif %}
+    
+    <span class="px-5 py-2 text-sm text-gray-500 italic">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+    
+    {% if page_obj.has_next %}
+        <a href="?page={{ page_obj.next_page_number }}" class="px-5 py-2 rounded-full bg-white border border-gray-100 text-sm hover:border-olive-300 transition">Next</a>
+    {% endif %}
+</div>
+{% endif %}
+{% endblock %}

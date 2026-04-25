@@ -1,0 +1,6 @@
+{
+  "name": "Lumina Blog",
+  "description": "A sophisticated, full-featured blogging platform built with Django. Supports user authentication, rich-text posts, profile management, and a threaded notification/comment system.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["authentication", "blogging", "comments"]
+}

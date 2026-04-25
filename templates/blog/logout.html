@@ -1,0 +1,9 @@
+<!-- logout.html -->
+{% extends 'base.html' %}
+{% block content %}
+<div class="max-w-md mx-auto text-center py-32">
+    <h1 class="text-5xl font-bold tracking-tighter text-white mb-6">Session Terminated.</h1>
+    <p class="text-slate-500 italic mb-10 uppercase tracking-widest text-xs font-bold font-sans">Identity offline</p>
+    <a href="{% url 'login' %}" class="btn-amber inline-block px-12 py-4">Re-Establish Access</a>
+</div>
+{% endblock %}

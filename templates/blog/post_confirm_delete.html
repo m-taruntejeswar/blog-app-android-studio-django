@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+
+{% block title %}Delete Story{% endblock %}
+
+{% block content %}
+<div class="max-w-md mx-auto text-center py-24">
+    <div class="mb-12">
+        <h1 class="text-4xl font-bold tracking-tight text-red-500 mb-4 uppercase">Wipe Entry?</h1>
+        <p class="text-xs text-slate-500 uppercase tracking-widest font-bold">Data will be permanently erased</p>
+    </div>
+
+    <div class="bg-[#111111] p-12 rounded-[3rem] border border-slate-800 shadow-2xl">
+        <p class="text-sm mb-10 text-slate-400 italic leading-relaxed font-sans">Are you certain you wish to purge the insight:<br><strong class="text-white not-italic block mt-4 text-lg">"{{ object.title }}"</strong>?</p>
+        <form method="post" class="space-y-4">
+            {% csrf_token %}
+            <button type="submit" class="w-full bg-red-600 text-white py-4 rounded-xl font-bold uppercase tracking-widest text-xs hover:bg-red-700 transition">Execute Purge</button>
+            <a href="{% url 'post-detail' object.slug %}" class="block text-xs font-bold text-slate-500 uppercase hover:text-white transition tracking-widest">Abort Command</a>
+        </form>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,85 @@
+{% extends 'base.html' %}
+
+{% block title %}Account Profile | Lumina{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto">
+    <div class="bg-[#161616] p-10 rounded-[2.5rem] border border-slate-800/50 flex flex-col md:flex-row items-center gap-12 mb-16 shadow-2xl">
+        <div class="relative group">
+            <div class="w-44 h-44 rounded-full bg-gradient-to-tr from-amber-500 to-orange-400 p-1">
+                <div class="w-full h-full rounded-full bg-[#111111] border-4 border-[#161616] overflow-hidden">
+                    <img src="{{ user.profile.profile_pic.url|default:'https://ui-avatars.com/api/?size=200&name='|add:user.username }}" class="w-full h-full object-cover">
+                </div>
+            </div>
+        </div>
+        <div class="text-center md:text-left flex-grow">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div>
+                    <h1 class="text-4xl font-bold text-white tracking-tight mb-2 uppercase">{{ user.username }}</h1>
+                    <p class="text-amber-500 text-sm font-bold uppercase tracking-widest">{{ user.email }}</p>
+                </div>
+                <div class="flex gap-4">
+                    <div class="bg-[#111111] border border-slate-800 px-6 py-3 rounded-2xl text-center">
+                        <span class="block text-2xl font-bold text-white">{{ user.blog_posts.count }}</span>
+                        <span class="text-[10px] text-slate-500 uppercase font-bold tracking-tight">Insights</span>
+                    </div>
+                    <div class="bg-[#111111] border border-slate-800 px-6 py-3 rounded-2xl text-center">
+                        <span class="block text-2xl font-bold text-white">{{ user.comment_set.count }}</span>
+                        <span class="text-[10px] text-slate-500 uppercase font-bold tracking-tight">Comments</span>
+                    </div>
+                </div>
+            </div>
+            <p class="text-slate-400 mt-6 text-sm italic leading-relaxed">
+                {{ user.profile.bio|default:"\"Exploring the intersection of scalable backend architecture and intuitive user experiences.\"" }}
+            </p>
+        </div>
+    </div>
+
+    <div class="grid md:grid-cols-3 gap-10">
+        <div class="md:col-span-2">
+            <h2 class="text-xs uppercase tracking-widest text-slate-500 font-bold mb-6 italic">Configuration</h2>
+            <form method="post" enctype="multipart/form-data" class="bg-[#111111] p-10 rounded-3xl border border-slate-800 space-y-6 shadow-lg">
+                {% csrf_token %}
+                <div class="grid md:grid-cols-2 gap-6">
+                    {% for field in u_form %}
+                    <div class="space-y-2">
+                        <label class="text-[10px] font-bold text-slate-500 uppercase tracking-widest">{{ field.label }}</label>
+                        <input type="{{ field.widget_type|default:'text' }}" name="{{ field.name }}" value="{{ field.value|default:'' }}" class="w-full bg-[#0a0a0a] border border-slate-800 rounded-xl p-3 text-sm text-slate-300 focus:outline-none focus:border-amber-500 transition-all">
+                    </div>
+                    {% endfor %}
+                </div>
+                
+                {% for field in p_form %}
+                <div class="space-y-2">
+                    <label class="text-[10px] font-bold text-slate-500 uppercase tracking-widest">{{ field.label }}</label>
+                    {% if field.name == 'bio' %}
+                        <textarea name="{{ field.name }}" class="w-full bg-[#0a0a0a] border border-slate-800 rounded-xl p-4 text-sm text-slate-300 focus:outline-none focus:border-amber-500 transition-all" rows="4">{{ field.value|default:'' }}</textarea>
+                    {% else %}
+                        <div class="text-xs text-slate-500 bg-[#0a0a0a] border border-slate-800 p-3 rounded-xl">
+                            {{ field }}
+                        </div>
+                    {% endif %}
+                </div>
+                {% endfor %}
+                
+                <button type="submit" class="btn-amber w-full py-4 uppercase tracking-widest text-xs mt-4">Execute Update</button>
+            </form>
+        </div>
+
+        <div>
+            <h2 class="text-xs uppercase tracking-widest text-slate-500 font-bold mb-6 italic">Recent Logs</h2>
+            <div class="space-y-4">
+                {% for post in user.blog_posts.all|slice:":4" %}
+                <div class="bg-[#111111] border border-slate-800 p-5 rounded-2xl hover:border-slate-700 transition">
+                    <span class="block text-[10px] text-amber-500 font-bold uppercase tracking-wider mb-2">Insight log</span>
+                    <h3 class="font-bold text-sm text-white line-clamp-1 mb-1"><a href="{% url 'post-detail' post.slug %}">{{ post.title }}</a></h3>
+                    <p class="text-[10px] text-slate-500 uppercase">{{ post.created_at|date:"M d, Y" }}</p>
+                </div>
+                {% empty %}
+                <p class="text-slate-600 italic text-xs py-8 text-center border border-dashed border-slate-800 rounded-2xl">No recent logs recorded.</p>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

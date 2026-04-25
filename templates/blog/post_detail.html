@@ -1,0 +1,78 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ post.title }} | Lumina{% endblock %}
+
+{% block content %}
+<article class="max-w-4xl mx-auto">
+    <header class="mb-12">
+        <div class="mb-6 flex gap-2 items-center">
+            <span class="px-2 py-0.5 rounded bg-amber-500/10 text-amber-500 text-[10px] font-bold uppercase tracking-wider">Architecture</span>
+            <span class="text-slate-500 text-[10px] uppercase font-bold tracking-wider">{{ post.created_at|date:"F d, Y" }}</span>
+        </div>
+        <h1 class="text-4xl md:text-5xl font-bold mb-8 leading-tight text-white">{{ post.title }}</h1>
+        
+        <div class="flex items-center justify-between pb-8 border-b border-slate-800">
+            <div class="flex items-center gap-4">
+                <div class="w-12 h-12 rounded-full overflow-hidden border-2 border-slate-800">
+                    <img src="{{ post.author.profile.profile_pic.url|default:'https://ui-avatars.com/api/?name='|add:post.author.username }}" class="w-full h-full object-cover">
+                </div>
+                <div>
+                    <p class="font-bold text-white">{{ post.author.username }}</p>
+                    <p class="text-xs text-slate-500 italic">Senior Technical Writer</p>
+                </div>
+            </div>
+
+            {% if post.author == user %}
+                <div class="space-x-4">
+                    <a href="{% url 'post-update' post.slug %}" class="text-xs font-bold text-amber-500 hover:underline">EDIT_ENTRY</a>
+                    <a href="{% url 'post-delete' post.slug %}" class="text-xs font-bold text-red-500 hover:underline">REMOVE</a>
+                </div>
+            {% endif %}
+        </div>
+    </header>
+
+    <div class="post-content bg-[#111111] p-10 md:p-16 rounded-3xl border border-slate-800 mb-20 prose prose-invert prose-amber max-w-none shadow-2xl">
+        {{ post.content|safe }}
+    </div>
+
+    <!-- Comments Section -->
+    <section class="border-t border-slate-800 pt-16">
+        <h3 class="text-2xl font-bold mb-12 text-white italic">Conversations <span class="text-slate-500 text-sm not-italic ml-2">({{ post.comments.count }})</span></h3>
+        
+        <div class="space-y-6 mb-16">
+            {% for comment in post.comments.all %}
+            <div class="flex gap-4">
+                <div class="w-10 h-10 rounded-full bg-slate-800 shrink-0 overflow-hidden border border-slate-700">
+                    <img src="https://ui-avatars.com/api/?name={{ comment.author.username }}&background=1e293b&color=94a3b8" class="w-full h-full">
+                </div>
+                <div class="bg-[#161616] p-6 rounded-2xl border border-slate-800/50 flex-grow shadow-lg">
+                    <div class="flex justify-between items-center mb-3">
+                        <p class="font-bold text-sm text-slate-200">{{ comment.author.username }}</p>
+                        <p class="text-[10px] text-slate-500 uppercase tracking-tighter">{{ comment.created_at|timesince }} ago</p>
+                    </div>
+                    <p class="text-slate-400 text-sm leading-relaxed">{{ comment.body }}</p>
+                </div>
+            </div>
+            {% empty %}
+            <p class="text-center text-slate-600 italic py-12 border border-dashed border-slate-800 rounded-2xl">No interpretations yet. Share your insights below.</p>
+            {% endfor %}
+        </div>
+
+        {% if user.is_authenticated %}
+        <div class="bg-[#161616] p-10 rounded-3xl border border-slate-800">
+            <h4 class="text-lg font-bold mb-6 text-white">Join the narrative</h4>
+            <form method="post" class="space-y-6">
+                {% csrf_token %}
+                <textarea name="body" rows="4" class="w-full bg-[#111111] border border-slate-800 rounded-xl p-4 text-sm text-slate-300 focus:outline-none focus:border-amber-500 transition-all" placeholder="Enter your perspective..."></textarea>
+                <button type="submit" class="btn-amber">Submit Perspective</button>
+            </form>
+        </div>
+        {% else %}
+        <div class="text-center py-12 bg-[#111111] rounded-3xl border border-dashed border-slate-800">
+            <p class="text-slate-500 italic mb-4 text-sm">Authentication required to contribute.</p>
+            <a href="{% url 'login' %}?next={{ request.path }}" class="text-amber-500 font-bold uppercase text-xs tracking-widest hover:underline">Login Now</a>
+        </div>
+        {% endif %}
+    </section>
+</article>
+{% endblock %}
